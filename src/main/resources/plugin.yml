@@ -1,0 +1,20 @@
+name: NordWorld
+version: '${project.version}'
+main: com.netgraniz.nordworld.NordWorldPlugin
+api-version: '26.2'
+folia-supported: true
+author: NetGraniz
+description: Phantom behavior and firework cooldowns for the world.
+website: https://github.com/NetGraniz/NordWorld
+commands:
+  nordworld:
+    description: Reload every NordWorld configuration file.
+    usage: /nordworld reload
+    permission: nordworld.admin
+permissions:
+  nordworld.admin:
+    description: Allows reloading NordWorld.
+    default: op
+  nordworld.fireworks.bypass:
+    description: Exempts a player from new firework cooldowns.
+    default: false

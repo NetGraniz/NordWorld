@@ -1,0 +1,21 @@
+debug: false
+
+spawn:
+  # One roll is made for every player currently in The End.
+  interval-ticks: 1200
+  chance: 0.10
+  maximum-near-player: 2
+  count-radius: 96.0
+  # Spawning away from the player prevents phantoms from appearing inside End bases.
+  minimum-distance: 48.0
+  maximum-distance: 80.0
+  attempts: 2
+  height-above-surface: 18
+  # A candidate is rejected when non-natural End blocks are found in this radius.
+  base-check-radius: 5
+
+movement:
+  interval-ticks: 200
+  chorus-radius: 2
+  stuck-distance: 1.0
+  stuck-checks: 3
