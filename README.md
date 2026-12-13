@@ -1,50 +1,26 @@
 # NordWorld
 
-NordWorld combines the server's phantom behavior and firework cooldown into one Paper 26.2 / Folia 26.2 plugin. One Java 25 JAR supports both platforms.
+Move phantoms to the End and set a shared firework cooldown on Paper and Folia.
 
-## Features
+## Install
 
-- Prevents phantom spawning in the Overworld.
-- Spawns passive phantoms over natural End terrain and away from player bases.
-- Makes End phantoms aggressive and audible only after a player attacks them.
-- Avoids chorus plants and redirects phantoms that become stuck.
-- Applies a shared vanilla cooldown to player-launched firework rockets and elytra boosts.
+Remove NordPhantoms and NordFireworks first. NordWorld replaces both.
 
-## Installation
+1. Download [NordWorld-1.0.0.jar](https://github.com/NetGraniz/NordWorld/releases/download/v1.0.0/NordWorld-1.0.0.jar).
+2. Stop your Paper or Folia server. Put the JAR in its `plugins` folder. Remove any older NordWorld JAR.
+3. Start it to create the settings files.
 
-Stop the server, remove `NordFireworks` and `NordPhantoms`, and install `NordWorld-1.0.0.jar` in `plugins`. On first startup the plugin creates:
+Built with Java 25 and the Paper 26.2 API.
 
-- `plugins/NordWorld/fireworks.yml`
-- `plugins/NordWorld/phantoms.yml`
+## Settings
 
-Do not run NordWorld together with either replaced plugin.
-
-## Configuration reload
-
-Edit either configuration file and run:
-
-```text
-/nordworld reload
-```
-
-Both files are loaded and validated before any live setting changes. If either file is invalid, all previous settings remain active.
+- **Phantoms** no longer spawn in the Overworld. In the End they spawn near natural terrain and stay quiet and peaceful until attacked. In `phantoms.yml`, the default `spawn.chance` of `0.10` means a 10% chance per player every 1,200 ticks (about one minute).
+- **Rockets** share one cooldown across both hands and all slots, including elytra boosts. In `fireworks.yml`, set `cooldown-ticks` to `40` for two seconds at 20 TPS or `0` to disable new cooldowns.
 
 ## Permissions
 
-| Permission | Allows | Default |
-| --- | --- | --- |
-| `nordworld.admin` | `/nordworld reload` | Operators |
-| `nordworld.fireworks.bypass` | Use rockets without a new NordWorld cooldown | Nobody, including operators |
-
-## Build
-
-Use Maven 3.9+ and JDK 25:
-
-```text
-mvn -B -ntp clean verify
-```
-
-The output is `target/NordWorld-1.0.0.jar`.
+- `nordworld.admin` lets operators run `/nordworld reload`. If either file is invalid, both keep their previous settings.
+- `nordworld.fireworks.bypass` skips new cooldowns. Grant it explicitly, even to operators.
 
 ## License
 
