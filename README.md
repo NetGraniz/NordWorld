@@ -10,7 +10,7 @@ Remove NordPhantoms and NordFireworks first. NordWorld replaces both.
 2. Stop your Paper or Folia server. Put the JAR in its `plugins` folder. Remove any older NordWorld JAR.
 3. Start it to create the settings files.
 
-Built with Java 25 and the Paper 26.2 API.
+Supports Minecraft 26.3. Built with Java 25.
 
 ## Settings
 
