@@ -105,11 +105,16 @@ final class PhantomFeature implements Listener {
         if (attacker == null) {
             return;
         }
-        phantom.getScheduler().execute(plugin, () -> {
-            if (phantom.isValid() && !phantom.isDead()) {
-                makeAngry(phantom, attacker);
-            }
-        }, null, 1L);
+        phantom.getScheduler()
+                .execute(
+                        plugin,
+                        () -> {
+                            if (phantom.isValid() && !phantom.isDead()) {
+                                makeAngry(phantom, attacker);
+                            }
+                        },
+                        null,
+                        1L);
     }
 
     @EventHandler
@@ -219,8 +224,10 @@ final class PhantomFeature implements Listener {
             previous.cancel();
         }
         long interval = settings.spawnIntervalTicks();
-        ScheduledTask task = player.getScheduler().runAtFixedRate(
-                plugin, ignored -> runSpawnCycle(player), null, interval, interval);
+        ScheduledTask task =
+                player.getScheduler()
+                        .runAtFixedRate(
+                                plugin, ignored -> runSpawnCycle(player), null, interval, interval);
         if (task != null) {
             spawnTasks.put(id, task);
         }
@@ -247,17 +254,29 @@ final class PhantomFeature implements Listener {
     private void startMovementTask(Phantom phantom) {
         UUID id = phantom.getUniqueId();
         long interval = settings.movementIntervalTicks();
-        ScheduledTask task = phantom.getScheduler().runAtFixedRate(plugin, ignored -> {
-            if (!phantom.isValid() || phantom.isDead()) {
-                forget(id, phantom);
-                return;
-            }
-            Location position = phantom.getLocation();
-            positions.update(id, new PhantomPositions.Position(
-                    position.getWorld().getUID(), position.getX(), position.getY(), position.getZ()));
-            steerAroundChorus(phantom);
-            recoverIfStuck(phantom);
-        }, () -> forget(id, phantom), interval, interval);
+        ScheduledTask task =
+                phantom.getScheduler()
+                        .runAtFixedRate(
+                                plugin,
+                                ignored -> {
+                                    if (!phantom.isValid() || phantom.isDead()) {
+                                        forget(id, phantom);
+                                        return;
+                                    }
+                                    Location position = phantom.getLocation();
+                                    positions.update(
+                                            id,
+                                            new PhantomPositions.Position(
+                                                    position.getWorld().getUID(),
+                                                    position.getX(),
+                                                    position.getY(),
+                                                    position.getZ()));
+                                    steerAroundChorus(phantom);
+                                    recoverIfStuck(phantom);
+                                },
+                                () -> forget(id, phantom),
+                                interval,
+                                interval);
         if (task != null) {
             movementTasks.put(id, task);
         } else {
@@ -268,7 +287,8 @@ final class PhantomFeature implements Listener {
     private void runSpawnCycle(Player player) {
         PhantomSettings current = settings;
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (!player.isValid() || player.isDead()
+        if (!player.isValid()
+                || player.isDead()
                 || player.getWorld().getEnvironment() != World.Environment.THE_END
                 || random.nextDouble() > current.spawnChance()) {
             return;
@@ -283,34 +303,52 @@ final class PhantomFeature implements Listener {
             return;
         }
 
-        Phantom phantom = player.getWorld().spawn(location, Phantom.class, spawned -> {
-            spawned.setPersistent(false);
-            spawned.setAnchorLocation(location);
-            makePassive(spawned);
-        });
+        Phantom phantom =
+                player.getWorld()
+                        .spawn(
+                                location,
+                                Phantom.class,
+                                spawned -> {
+                                    spawned.setPersistent(false);
+                                    spawned.setAnchorLocation(location);
+                                    makePassive(spawned);
+                                });
         debug("Spawned passive phantom at " + format(phantom.getLocation()));
         Location position = phantom.getLocation();
-        positions.update(phantom.getUniqueId(), new PhantomPositions.Position(
-                position.getWorld().getUID(), position.getX(), position.getY(), position.getZ()));
+        positions.update(
+                phantom.getUniqueId(),
+                new PhantomPositions.Position(
+                        position.getWorld().getUID(),
+                        position.getX(),
+                        position.getY(),
+                        position.getZ()));
     }
 
     private int countNearbyPhantoms(Location center, PhantomSettings current) {
         double radius = current.phantomCountRadius();
         if (folia) {
-            return positions.count(center.getWorld().getUID(), center.getX(), center.getY(), center.getZ(), radius);
+            return positions.count(
+                    center.getWorld().getUID(),
+                    center.getX(),
+                    center.getY(),
+                    center.getZ(),
+                    radius);
         }
-        return center.getWorld().getNearbyEntities(center, radius, radius, radius,
-                candidate -> candidate instanceof Phantom).size();
+        return center.getWorld()
+                .getNearbyEntities(
+                        center, radius, radius, radius, candidate -> candidate instanceof Phantom)
+                .size();
     }
 
-    private Location findNaturalSpawnLocation(Player player, ThreadLocalRandom random,
-                                              PhantomSettings current) {
+    private Location findNaturalSpawnLocation(
+            Player player, ThreadLocalRandom random, PhantomSettings current) {
         World world = player.getWorld();
         Location origin = player.getLocation();
         for (int attempt = 0; attempt < current.spawnAttempts(); attempt++) {
             double angle = random.nextDouble(Math.PI * 2.0);
-            double distance = random.nextDouble(
-                    current.minimumSpawnDistance(), current.maximumSpawnDistance());
+            double distance =
+                    random.nextDouble(
+                            current.minimumSpawnDistance(), current.maximumSpawnDistance());
             int x = (int) Math.floor(origin.getX() + Math.cos(angle) * distance);
             int z = (int) Math.floor(origin.getZ() + Math.sin(angle) * distance);
             if (!Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4)
@@ -319,11 +357,18 @@ final class PhantomFeature implements Listener {
             }
 
             Block surface = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-            if (!isNaturalEndSurface(surface) || isNearBase(world, surface.getLocation(), current)) {
+            if (!isNaturalEndSurface(surface)
+                    || isNearBase(world, surface.getLocation(), current)) {
                 continue;
             }
-            Location spawn = new Location(world, x + 0.5,
-                    Math.min(world.getMaxHeight() - 4, surface.getY() + current.spawnHeight()), z + 0.5);
+            Location spawn =
+                    new Location(
+                            world,
+                            x + 0.5,
+                            Math.min(
+                                    world.getMaxHeight() - 4,
+                                    surface.getY() + current.spawnHeight()),
+                            z + 0.5);
             if (isClearSpawnVolume(spawn)) {
                 return spawn;
             }
@@ -342,8 +387,8 @@ final class PhantomFeature implements Listener {
         Block cursor = surface;
         while (cursor.getY() > cursor.getWorld().getMinHeight()
                 && (cursor.getType() == Material.CHORUS_PLANT
-                || cursor.getType() == Material.CHORUS_FLOWER
-                || cursor.getType().isAir())) {
+                        || cursor.getType() == Material.CHORUS_FLOWER
+                        || cursor.getType().isAir())) {
             cursor = cursor.getRelative(0, -1, 0);
         }
         return cursor.getType() == Material.END_STONE;
@@ -410,8 +455,11 @@ final class PhantomFeature implements Listener {
         Vector away = location.toVector().subtract(nearest.toVector());
         away.setY(Math.max(0.35, away.getY()));
         if (away.lengthSquared() < 0.01) {
-            away = new Vector(ThreadLocalRandom.current().nextDouble(-1.0, 1.0), 0.6,
-                    ThreadLocalRandom.current().nextDouble(-1.0, 1.0));
+            away =
+                    new Vector(
+                            ThreadLocalRandom.current().nextDouble(-1.0, 1.0),
+                            0.6,
+                            ThreadLocalRandom.current().nextDouble(-1.0, 1.0));
         }
         away.normalize().multiply(0.55);
         Vector redirected = phantom.getVelocity().multiply(0.55).add(away);
@@ -439,7 +487,8 @@ final class PhantomFeature implements Listener {
                     if (type != Material.CHORUS_PLANT && type != Material.CHORUS_FLOWER) {
                         continue;
                     }
-                    Location candidate = new Location(world, x + 0.5, centerY + offsetY + 0.5, z + 0.5);
+                    Location candidate =
+                            new Location(world, x + 0.5, centerY + offsetY + 0.5, z + 0.5);
                     double distance = center.distanceSquared(candidate);
                     if (distance < nearestDistance) {
                         nearestDistance = distance;
@@ -461,17 +510,23 @@ final class PhantomFeature implements Listener {
             return;
         }
 
-        double distanceSquared = previous.location().getWorld() == current.getWorld()
-                ? previous.location().distanceSquared(current) : Double.MAX_VALUE;
-        int checks = distanceSquared < currentSettings.stuckDistance() * currentSettings.stuckDistance()
-                ? previous.stuckChecks() + 1 : 0;
+        double distanceSquared =
+                previous.location().getWorld() == current.getWorld()
+                        ? previous.location().distanceSquared(current)
+                        : Double.MAX_VALUE;
+        int checks =
+                distanceSquared < currentSettings.stuckDistance() * currentSettings.stuckDistance()
+                        ? previous.stuckChecks() + 1
+                        : 0;
         if (checks >= currentSettings.stuckChecks()) {
-            Vector escape = new Vector(
-                    ThreadLocalRandom.current().nextDouble(-0.35, 0.35),
-                    0.85,
-                    ThreadLocalRandom.current().nextDouble(-0.35, 0.35));
+            Vector escape =
+                    new Vector(
+                            ThreadLocalRandom.current().nextDouble(-0.35, 0.35),
+                            0.85,
+                            ThreadLocalRandom.current().nextDouble(-0.35, 0.35));
             phantom.setVelocity(escape);
-            phantom.setAnchorLocation(current.clone().add(escape.clone().multiply(18.0)).add(0, 10, 0));
+            phantom.setAnchorLocation(
+                    current.clone().add(escape.clone().multiply(18.0)).add(0, 10, 0));
             checks = 0;
             debug("Redirected a stuck phantom at " + format(current));
         }
@@ -492,10 +547,14 @@ final class PhantomFeature implements Listener {
     }
 
     private String format(Location location) {
-        return location.getWorld().getName() + " "
-                + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
+        return location.getWorld().getName()
+                + " "
+                + location.getBlockX()
+                + ","
+                + location.getBlockY()
+                + ","
+                + location.getBlockZ();
     }
 
-    private record MovementState(Location location, int stuckChecks) {
-    }
+    private record MovementState(Location location, int stuckChecks) {}
 }

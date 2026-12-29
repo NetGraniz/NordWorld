@@ -12,8 +12,7 @@ final class SettingsLoader {
     private static final String FIREWORKS_FILE = "fireworks.yml";
     private static final String PHANTOMS_FILE = "phantoms.yml";
 
-    private SettingsLoader() {
-    }
+    private SettingsLoader() {}
 
     static void prepareFiles(JavaPlugin plugin) throws IOException {
         Path directory = plugin.getDataFolder().toPath();
@@ -50,7 +49,8 @@ final class SettingsLoader {
         }
     }
 
-    private static YamlConfiguration loadYaml(File file) throws IOException, InvalidConfigurationException {
+    private static YamlConfiguration loadYaml(File file)
+            throws IOException, InvalidConfigurationException {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.load(file);
         return configuration;
@@ -82,7 +82,10 @@ final class SettingsLoader {
 
     private static long requiredLong(YamlConfiguration configuration, String path) {
         Object value = required(configuration, path);
-        if (!(value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long)) {
+        if (!(value instanceof Byte
+                || value instanceof Short
+                || value instanceof Integer
+                || value instanceof Long)) {
             throw new IllegalArgumentException(path + " must be an integer");
         }
         return ((Number) value).longValue();

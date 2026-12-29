@@ -6,11 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Immutable regional snapshots used without querying entities in foreign regions. */
 final class PhantomPositions {
-    record Position(UUID world, double x, double y, double z) {
-    }
+    record Position(UUID world, double x, double y, double z) {}
 
-    private record Cell(UUID world, int x, int z) {
-    }
+    private record Cell(UUID world, int x, int z) {}
 
     private final Map<UUID, Position> byId = new ConcurrentHashMap<>();
     private final Map<Cell, Map<UUID, Position>> cells = new ConcurrentHashMap<>();

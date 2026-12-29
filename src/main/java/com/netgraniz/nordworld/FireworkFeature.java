@@ -34,8 +34,10 @@ final class FireworkFeature implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
         ItemStack item = event.getItem();
-        if (item == null || item.getType() != Material.FIREWORK_ROCKET
-                || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)
+        if (item == null
+                || item.getType() != Material.FIREWORK_ROCKET
+                || (event.getAction() != Action.RIGHT_CLICK_AIR
+                        && event.getAction() != Action.RIGHT_CLICK_BLOCK)
                 || event.useItemInHand() == Event.Result.DENY) {
             return;
         }
@@ -54,7 +56,8 @@ final class FireworkFeature implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onLaunch(PlayerLaunchProjectileEvent event) {
         if (event.getItemStack().getType() == Material.FIREWORK_ROCKET
-                && limited(event.getPlayer()) && coolingDown(event.getPlayer(), event.getItemStack())) {
+                && limited(event.getPlayer())
+                && coolingDown(event.getPlayer(), event.getItemStack())) {
             event.setCancelled(true);
         }
     }

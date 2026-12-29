@@ -22,7 +22,10 @@ record PhantomSettings(
         requireRange(maximumNearbyPhantoms, 1, 128, "spawn.maximum-near-player");
         requireRange(phantomCountRadius, 16.0, 512.0, "spawn.count-radius");
         requireRange(minimumSpawnDistance, 8.0, 512.0, "spawn.minimum-distance");
-        requireRange(maximumSpawnDistance, minimumSpawnDistance + 1.0, 1_024.0,
+        requireRange(
+                maximumSpawnDistance,
+                minimumSpawnDistance + 1.0,
+                1_024.0,
                 "spawn.maximum-distance");
         requireRange(spawnAttempts, 1, 64, "spawn.attempts");
         requireRange(spawnHeight, 8, 64, "spawn.height-above-surface");

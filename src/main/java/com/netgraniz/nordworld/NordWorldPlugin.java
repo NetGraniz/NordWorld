@@ -24,7 +24,8 @@ public final class NordWorldPlugin extends JavaPlugin {
             SettingsLoader.prepareFiles(this);
             settings = SettingsLoader.load(getDataFolder().toPath());
         } catch (IOException | InvalidConfigurationException | IllegalArgumentException exception) {
-            getLogger().severe("NordWorld configuration could not be loaded: " + describe(exception));
+            getLogger()
+                    .severe("NordWorld configuration could not be loaded: " + describe(exception));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -48,8 +49,11 @@ public final class NordWorldPlugin extends JavaPlugin {
     }
 
     @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
-                             @NotNull String label, @NotNull String[] args) {
+    public boolean onCommand(
+            @NotNull CommandSender sender,
+            @NotNull Command command,
+            @NotNull String label,
+            @NotNull String[] args) {
         if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) {
             sender.sendMessage("Usage: /nordworld reload");
             return true;
@@ -64,25 +68,36 @@ public final class NordWorldPlugin extends JavaPlugin {
         }
 
         sender.sendMessage("NordWorld reload queued.");
-        getServer().getAsyncScheduler().runNow(this, ignored -> {
-            WorldSettings candidate = null;
-            Exception problem = null;
-            try {
-                candidate = SettingsLoader.load(getDataFolder().toPath());
-            } catch (IOException | InvalidConfigurationException | IllegalArgumentException exception) {
-                problem = exception;
-            }
-            WorldSettings next = candidate;
-            Exception error = problem;
-            getServer().getGlobalRegionScheduler().execute(this, () -> finishReload(sender, next, error));
-        });
+        getServer()
+                .getAsyncScheduler()
+                .runNow(
+                        this,
+                        ignored -> {
+                            WorldSettings candidate = null;
+                            Exception problem = null;
+                            try {
+                                candidate = SettingsLoader.load(getDataFolder().toPath());
+                            } catch (IOException
+                                    | InvalidConfigurationException
+                                    | IllegalArgumentException exception) {
+                                problem = exception;
+                            }
+                            WorldSettings next = candidate;
+                            Exception error = problem;
+                            getServer()
+                                    .getGlobalRegionScheduler()
+                                    .execute(this, () -> finishReload(sender, next, error));
+                        });
         return true;
     }
 
     private void finishReload(CommandSender sender, WorldSettings next, Exception error) {
         reloadInFlight.set(false);
         if (error != null) {
-            getLogger().warning("NordWorld reload rejected; previous settings retained: " + describe(error));
+            getLogger()
+                    .warning(
+                            "NordWorld reload rejected; previous settings retained: "
+                                    + describe(error));
             reply(sender, "NordWorld configuration is invalid. Previous settings remain active.");
             return;
         }
@@ -94,13 +109,18 @@ public final class NordWorldPlugin extends JavaPlugin {
             settings = next;
             reply(sender, "NordWorld configuration reloaded.");
         } catch (RuntimeException exception) {
-            getLogger().warning("NordWorld reload could not be applied; restoring previous settings: "
-                    + describe(exception));
+            getLogger()
+                    .warning(
+                            "NordWorld reload could not be applied; restoring previous settings: "
+                                    + describe(exception));
             try {
                 fireworks.updateSettings(previous.fireworks());
                 phantoms.updateSettings(previous.phantoms());
             } catch (RuntimeException restoreError) {
-                getLogger().severe("NordWorld could not restore its previous schedule: " + describe(restoreError));
+                getLogger()
+                        .severe(
+                                "NordWorld could not restore its previous schedule: "
+                                        + describe(restoreError));
             }
             reply(sender, "NordWorld configuration could not be applied. Check the console.");
         }
@@ -116,12 +136,17 @@ public final class NordWorldPlugin extends JavaPlugin {
 
     private String describe(Exception exception) {
         String message = exception.getMessage();
-        return message == null || message.isBlank() ? exception.getClass().getSimpleName() : message;
+        return message == null || message.isBlank()
+                ? exception.getClass().getSimpleName()
+                : message;
     }
 
     @Override
-    public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
-                                      @NotNull String alias, @NotNull String[] args) {
+    public List<String> onTabComplete(
+            @NotNull CommandSender sender,
+            @NotNull Command command,
+            @NotNull String alias,
+            @NotNull String[] args) {
         if (!sender.hasPermission("nordworld.admin") || args.length != 1) {
             return List.of();
         }
