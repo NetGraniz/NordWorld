@@ -6,7 +6,7 @@ Move phantoms to the End and set a shared firework cooldown on Paper and Folia.
 
 Remove NordPhantoms and NordFireworks first. NordWorld replaces both.
 
-1. Download [NordWorld-1.0.0.jar](https://github.com/NetGraniz/NordWorld/releases/download/v1.0.0/NordWorld-1.0.0.jar).
+1. Download [NordWorld-1.0.1.jar](https://github.com/NetGraniz/NordWorld/releases/download/v1.0.1/NordWorld-1.0.1.jar).
 2. Stop your Paper or Folia server. Put the JAR in its `plugins` folder. Remove any older NordWorld JAR.
 3. Start it to create the settings files.
 
